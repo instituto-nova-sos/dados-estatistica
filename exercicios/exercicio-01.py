@@ -16,3 +16,7 @@ Media dos gastos: 31.67
 gastos = [25.50, 30.00, 18.75, 42.00, 36.10, 37.65]
 
 # Escreva sua solucao abaixo.
+soma = sum(gastos)
+quantidade = len(gastos)
+media = soma / quantidade
+print("Media dos gastos:", round(media, 2))

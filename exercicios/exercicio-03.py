@@ -22,3 +22,14 @@ produtos_vendidos = [
 ]
 
 # Escreva sua solucao abaixo.
+
+contador = {}
+for produto in produtos_vendidos:
+    if produto not in contador:
+        contador[produto] = 0
+    contador[produto] += 1
+
+print("Contagem de produtos vendidos:", contador)
+produto_mais_frequente = max(contador, key=contador.get)
+print("Produto mais frequente:", produto_mais_frequente)
+print("Frequencia:", contador[produto_mais_frequente])
