@@ -13,3 +13,5 @@ Tarefa:
 temperaturas = [22, 25, 21, 28, 30, 27, 24]
 
 # Escreva sua solucao abaixo.
+print("Menor temperatura:", min(temperaturas))
+print("Maior temperatura:", max(temperaturas))

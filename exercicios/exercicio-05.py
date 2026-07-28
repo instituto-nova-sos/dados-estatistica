@@ -13,3 +13,9 @@ Tarefa:
 salarios = [1400, 1600, 1550, 1800, 1750, 2000]
 
 # Escreva sua solucao abaixo.
+menor_salario = min(salarios)
+maior_salario = max(salarios)
+amplitude = maior_salario - menor_salario
+print("Menor salario:", menor_salario)
+print("Maior salario:", maior_salario)
+print("Amplitude dos salarios:", amplitude)
