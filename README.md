@@ -756,7 +756,7 @@ if texto != "":
     notas_validas.append(float(texto))
 ```
 
-Funcoes tambem possuem requisitos mínimos. `statistics.mean()` exige pelo menos
+Funcoes tambem possuem requisitos minimos. `statistics.mean()` exige pelo menos
 um valor e `statistics.stdev()` exige pelo menos dois:
 
 ```python

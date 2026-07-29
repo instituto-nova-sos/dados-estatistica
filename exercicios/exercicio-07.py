@@ -12,7 +12,11 @@ Tarefa:
 5. Imprima os resultados e explique por que eles podem ser diferentes.
 """
 import statistics
-import matplotlib.pyplot as plt
+
+try:
+    import matplotlib.pyplot as plt
+except ModuleNotFoundError:
+    plt = None
 
 vendas = [1, 80, 95, 100, 105, 90, 110, 500]
 
@@ -41,8 +45,11 @@ print("Possiveis outliers pelo IQR:", outliers_iqr)
 print("Possiveis outliers por media +/- 2 desvios:", outliers_desvio)
 print("Os extremos alteram a media e o desvio e podem mascarar outros extremos.")
 
-# extra boxplot
-plt.boxplot(vendas)
-plt.ylabel("Valor das vendas")
-plt.title("Distribuicao das vendas")
-plt.show()
+# Extra: boxplot.
+if plt is None:
+    print("Matplotlib nao esta instalado; o boxplot nao sera exibido.")
+else:
+    plt.boxplot(vendas)
+    plt.ylabel("Valor das vendas")
+    plt.title("Distribuicao das vendas")
+    plt.show()

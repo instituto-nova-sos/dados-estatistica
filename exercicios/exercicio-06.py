@@ -22,12 +22,12 @@ variancia = statistics.variance(notas)  # amostral
 desvio_padrao = statistics.stdev(notas)  # amostral
 print("Media das notas: ", media)
 print("Mediana das notas: ", mediana)
-print("Variância amostral das notas: ", variancia)
-print("Desvio padrão das notas: ", desvio_padrao)
+print("Variancia amostral das notas: ", variancia)
+print("Desvio padrao das notas: ", desvio_padrao)
 coeficiente_variacao = (desvio_padrao / media) * 100
-print(f"Coeficiente de variação de {coeficiente_variacao:.2f}%")
+print(f"Coeficiente de variacao de {coeficiente_variacao:.2f}%")
 
 print(
-    "O CV descreve a variabilidade relativa, mas sua interpretação "
+    "O CV descreve a variabilidade relativa, mas sua interpretacao "
     "depende do contexto."
 )
