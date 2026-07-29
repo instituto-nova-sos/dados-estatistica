@@ -56,6 +56,7 @@ Ao final desta aula, voce devera ser capaz de:
 - Entender o que sao dados estruturados.
 - Ler arquivos CSV com Python.
 - Calcular media, mediana, moda, minimo, maximo e amplitude.
+- Construir frequencias e interpretar quartis e percentis.
 - Entender variabilidade e desvio padrao de forma intuitiva.
 - Identificar possiveis outliers.
 - Criar graficos simples com `matplotlib`.
@@ -351,6 +352,45 @@ Exemplo:
 
 Cada linha representa um registro. Cada coluna representa uma caracteristica.
 
+### Variaveis categoricas e numericas
+
+Cada coluna de uma tabela representa uma **variavel**. Antes de calcular uma
+estatistica, precisamos identificar o que essa variavel representa. O fato de
+um valor estar escrito com numeros nao garante que ele seja numerico para fins
+de calculo.
+
+#### Variaveis categoricas
+
+Variaveis categoricas representam grupos, rotulos ou qualidades:
+
+- **Nominais:** nao possuem uma ordem natural, como produto, cidade, cor ou
+  forma de pagamento.
+- **Ordinais:** possuem uma ordem, como satisfacao baixa, media ou alta, mas a
+  distancia entre as categorias nao e necessariamente mensuravel.
+
+Um codigo de cliente como `1025` continua sendo categorico: somar ou calcular a
+media dos codigos nao produz uma informacao util.
+
+#### Variaveis numericas
+
+Variaveis numericas representam quantidades ou medidas:
+
+- **Discretas:** normalmente resultam de uma contagem e assumem valores
+  separados, como quantidade de produtos ou numero de estudantes.
+- **Continuas:** resultam de uma medicao e podem assumir valores intermediarios,
+  como preco, altura, temperatura ou tempo.
+
+| Variavel | Tipo | Resumos adequados |
+|---|---|---|
+| Produto | Categorica nominal | Frequencias e moda |
+| Nivel de satisfacao | Categorica ordinal | Frequencias, moda e ordem das categorias |
+| Quantidade vendida | Numerica discreta | Media, mediana, frequencias e variabilidade |
+| Preco | Numerica continua | Media, mediana, desvio padrao e IQR |
+| Codigo do cliente | Categorica nominal | Frequencias, nao media |
+
+O tipo da variavel depende do significado, nao apenas do tipo usado pelo
+Python. Uma coluna pode conter `int` e ainda representar categorias.
+
 ### Exemplos do dia a dia
 
 Dados aparecem em muitas situacoes:
@@ -492,6 +532,42 @@ Exemplo:
 
 A moda e `8`.
 
+Um conjunto pode ter duas ou mais modas. Se nenhum valor se repete, costuma-se
+dizer que nao ha moda. Em Python, `statistics.multimode()` permite obter todas
+as modas:
+
+```python
+modas = statistics.multimode(notas)
+```
+
+### Frequencias
+
+Frequencia absoluta e o numero de vezes que um valor aparece. Frequencia
+relativa e a proporcao desse valor no conjunto.
+
+```python
+frequencias = {}
+
+for nota in notas:
+    frequencias[nota] = frequencias.get(nota, 0) + 1
+
+for nota, quantidade in frequencias.items():
+    percentual = quantidade / len(notas) * 100
+    print(nota, quantidade, percentual)
+```
+
+A frequencia acumulada soma as frequencias ate determinado valor e ajuda a
+responder perguntas como "quantos estudantes tiraram ate 7?". Para que a
+acumulacao tenha sentido, percorremos os valores em ordem:
+
+```python
+frequencia_acumulada = 0
+
+for nota in sorted(frequencias):
+    frequencia_acumulada += frequencias[nota]
+    print(nota, frequencia_acumulada)
+```
+
 ### Minimo, maximo e amplitude
 
 ```python
@@ -501,6 +577,203 @@ amplitude = maior - menor
 ```
 
 A amplitude mostra a distancia entre o maior e o menor valor.
+Como utiliza apenas os dois extremos, ela e muito sensivel a outliers.
+
+### Quartis, percentis e resumo de cinco numeros
+
+Percentis dividem os dados ordenados em cem partes. Quartis sao percentis
+especificos:
+
+- `Q1` corresponde ao percentil 25.
+- `Q2` corresponde ao percentil 50 e e a mediana.
+- `Q3` corresponde ao percentil 75.
+
+O resumo de cinco numeros e formado por minimo, Q1, mediana, Q3 e maximo. Ele
+ajuda a enxergar centro, espalhamento e assimetria sem depender apenas da media.
+
+### Como `statistics.quantiles()` calcula os quartis
+
+A funcao `statistics.quantiles()` primeiro ordena os dados e depois encontra os
+pontos que dividem essa sequencia. O parametro `n=4` pede a divisao em quatro
+partes e, por isso, a funcao devolve os tres pontos de corte: Q1, Q2 e Q3.
+
+```python
+import statistics
+
+vendas = [1, 80, 95, 100, 105, 90, 110, 500]
+
+q1, q2, q3 = statistics.quantiles(
+    vendas,
+    n=4,
+    method="inclusive",
+)
+```
+
+Os dados ordenados ficam assim:
+
+```text
+valor:   1   80   90   95   100   105   110   500
+indice:  0    1    2    3     4     5     6     7
+```
+
+Com `method="inclusive"`, o menor e o maior valor sao tratados como os extremos
+de 0% e 100% do conjunto. Para encontrar a posicao de um percentil, usamos:
+
+$$
+posicao = p \times (N - 1)
+$$
+
+Nessa formula:
+
+- $p$ e o percentil escrito entre 0 e 1;
+- $N$ e a quantidade de valores;
+- os indices comecam em zero, como nas listas do Python.
+
+Para Q1, usamos $p = 0{,}25$. Como existem oito valores:
+
+$$
+posicao\ de\ Q1 = 0{,}25 \times (8 - 1) = 1{,}75
+$$
+
+A posicao `1,75` fica entre o indice 1, que contem `80`, e o indice 2, que
+contem `90`. A parte decimal `0,75` informa que devemos percorrer 75% da
+distancia entre esses valores:
+
+$$
+Q1 = 80 + 0{,}75 \times (90 - 80) = 87{,}5
+$$
+
+Esse calculo entre dois pontos e chamado de **interpolacao linear**. Repetindo o
+processo:
+
+| Quartil | Percentil | Posicao | Calculo | Resultado |
+|---|---:|---:|---|---:|
+| Q1 | 25% | 1,75 | $80 + 0{,}75 \times (90-80)$ | 87,5 |
+| Q2 | 50% | 3,50 | $95 + 0{,}50 \times (100-95)$ | 97,5 |
+| Q3 | 75% | 5,25 | $105 + 0{,}25 \times (110-105)$ | 106,25 |
+
+Assim, o resultado da funcao e:
+
+```python
+print(q1, q2, q3)
+# 87.5 97.5 106.25
+```
+
+Quando a posicao e um numero inteiro, nao e preciso interpolar: usamos
+diretamente o valor daquele indice.
+
+### Por que informar `method="inclusive"`?
+
+Nao existe uma unica convencao universal para calcular quartis em conjuntos
+finitos. Bibliotecas, calculadoras e livros podem escolher posicoes ou formas de
+interpolacao diferentes, especialmente quando ha poucos dados.
+
+O modulo `statistics` oferece dois metodos:
+
+- `inclusive`: considera o menor e o maior valor como pertencentes aos extremos
+  de 0% e 100% da populacao observada;
+- `exclusive`: trata os dados como uma amostra de uma populacao maior e estima
+  os cortes sem incluir os extremos dessa mesma forma.
+
+Neste material usaremos `method="inclusive"` para manter uma convencao
+explicita e coerente entre os exemplos, o exercicio de outliers e o
+mini-projeto. Isso nao significa que os outros metodos estejam errados; significa
+que resultados calculados com convencoes diferentes nao devem ser comparados
+sem antes verificar qual metodo foi usado.
+
+Para qualquer lista chamada `notas`, o mesmo calculo pode ser feito assim:
+
+```python
+q1, mediana, q3 = statistics.quantiles(
+    notas,
+    n=4,
+    method="inclusive",
+)
+```
+
+### Dados ausentes e tamanho valido
+
+Um valor esta ausente quando deveria existir, mas nao foi registrado. Em Python,
+ele pode aparecer como `None`; em um CSV, pode aparecer como uma celula vazia.
+Ausente nao significa zero:
+
+- `0` e um valor observado e pode significar nenhuma venda;
+- `None` ou `""` significa que nao conhecemos o valor;
+- substituir automaticamente um ausente por zero altera media, mediana e
+  distribuicao.
+
+Considere cinco registros:
+
+```python
+notas = [8.0, None, 7.5, 9.0, None]
+```
+
+Existem cinco registros, mas somente tres notas validas:
+
+```python
+notas_validas = []
+
+for nota in notas:
+    if nota is not None:
+        notas_validas.append(nota)
+
+quantidade_registros = len(notas)
+tamanho_valido = len(notas_validas)
+media_valida = statistics.mean(notas_validas)
+
+print("Registros:", quantidade_registros)  # 5
+print("Notas validas:", tamanho_valido)    # 3
+print("Media:", media_valida)              # 8.166...
+```
+
+O tamanho valido deve acompanhar o resultado:
+
+> A media foi 8,17, calculada com 3 das 5 observacoes.
+
+Cada coluna pode ter um tamanho valido diferente. Se altura estiver preenchida
+em 20 linhas e peso em apenas 17, a media de cada variavel usa um `n` diferente.
+Para analisar a relacao entre altura e peso, somente linhas que tenham os dois
+valores formam pares validos.
+
+Antes de excluir ou preencher um valor ausente, investigue:
+
+1. O campo nao se aplica ou houve falha no registro?
+2. Quantos valores estao ausentes e em quais grupos?
+3. A ausencia pode estar relacionada ao proprio fenomeno estudado?
+4. A exclusao muda muito o tamanho ou a composicao da amostra?
+
+As opcoes mais comuns sao corrigir na fonte, excluir da analise especifica ou
+preencher por uma regra justificada. Preencher pela media ou mediana e chamado
+de **imputacao**, mas reduz artificialmente a variabilidade e nao deve ser feito
+automaticamente. Toda decisao precisa ser documentada.
+
+Ao ler um CSV, valide antes de converter:
+
+```python
+texto = linha["grade"].strip()
+
+if texto != "":
+    notas_validas.append(float(texto))
+```
+
+Funcoes tambem possuem requisitos minimos. `statistics.mean()` exige pelo menos
+um valor e `statistics.stdev()` exige pelo menos dois:
+
+```python
+if len(notas_validas) >= 2:
+    media = statistics.mean(notas_validas)
+    desvio = statistics.stdev(notas_validas)
+else:
+    print("Dados validos insuficientes para calcular o desvio padrao.")
+```
+
+### Antes de calcular
+
+- Confirme se a variavel e categorica ou numerica.
+- Verifique valores ausentes, invalidos e duplicados.
+- Informe o tamanho valido usado em cada resultado.
+- Escolha medidas coerentes com a forma da distribuicao.
+- Mantenha a unidade e o contexto junto da estatistica.
 
 ### Usando statistics
 
@@ -511,7 +784,7 @@ import statistics
 
 print(statistics.mean(notas))
 print(statistics.median(notas))
-print(statistics.mode(notas))
+print(statistics.multimode(notas))
 ```
 
 ### Por que aprender manualmente antes?
@@ -575,27 +848,220 @@ As duas listas podem ter medias parecidas, mas representam realidades diferentes
 
 Variancia mede espalhamento.
 
-Neste modulo, nao vamos focar em formulas pesadas. A ideia principal e:
+Ela e calculada a partir das diferencas entre cada valor e a media. Essas
+diferencas sao elevadas ao quadrado para que valores abaixo e acima da media
+nao se anulem. Por isso, a unidade da variancia tambem fica ao quadrado: se os
+dados estao em reais, a variancia fica em reais ao quadrado.
 
 > Quanto maior a variancia, mais espalhados estao os dados.
 
 ### Desvio padrao
 
-Desvio padrao tambem mede espalhamento, mas costuma ser mais facil de interpretar.
+Desvio padrao tambem mede espalhamento, mas costuma ser mais facil de interpretar
+porque e expresso na mesma unidade dos dados. Se os valores representam reais,
+por exemplo, o desvio padrao tambem sera apresentado em reais.
 
-Em Python:
+Ele e a raiz quadrada da variancia. A formula e a funcao Python utilizadas
+dependem de os dados representarem uma populacao completa ou apenas uma
+amostra.
+
+#### Desvio padrao populacional: `statistics.pstdev()`
+
+Use quando a lista contem **todos os elementos da populacao** que queremos
+analisar. A formula divide a soma por $N$:
+
+$$
+\sigma = \sqrt{\frac{\sum_{i=1}^{N}(x_i-\mu)^2}{N}}
+$$
+
+Implementacao correspondente:
 
 ```python
 import statistics
 
-desvio = statistics.stdev(notas)
+desvio_populacional = statistics.pstdev(notas)
 ```
+
+Nessa formula, $x_i$ e cada valor, $\mu$ e a media populacional, $N$ e a
+quantidade total de valores e $\sigma$ e o desvio padrao populacional.
+
+#### Desvio padrao amostral: `statistics.stdev()`
+
+Use quando a lista contem apenas **uma amostra de uma populacao maior**. A
+formula divide a soma por $n-1$:
+
+$$
+s = \sqrt{\frac{\sum_{i=1}^{n}(x_i-\bar{x})^2}{n-1}}
+$$
+
+Implementacao correspondente:
+
+```python
+import statistics
+
+desvio_amostral = statistics.stdev(notas)
+```
+
+Nessa formula, $x_i$ e cada valor, $\bar{x}$ e a media amostral, $n$ e o
+tamanho da amostra e $s$ e o desvio padrao amostral. A divisao por $n-1$ ajuda
+a corrigir a estimativa da variabilidade da populacao.
+
+Em resumo:
+
+- `statistics.pstdev(notas)` usa a formula populacional, com divisao por $N$.
+- `statistics.stdev(notas)` usa a formula amostral, com divisao por $n-1$.
+
+`statistics.stdev()` precisa de pelo menos dois valores. Antes de calcular uma
+medida, confira se ha dados validos suficientes.
 
 Interpretacao simples:
 
 - Desvio baixo: valores proximos da media.
 - Desvio medio: valores com alguma variacao.
 - Desvio alto: valores muito espalhados.
+
+Essa interpretacao sempre depende da escala e do contexto. Um desvio padrao de
+10 pode ser alto para notas de 0 a 100, mas baixo para salarios de milhares de
+reais.
+
+### Coeficiente de variacao
+
+Para comparar a variabilidade relativa de conjuntos medidos na mesma escala de
+razao, podemos calcular o **coeficiente de variacao (CV)**:
+
+$$
+CV = \frac{s}{\bar{x}} \times 100
+$$
+
+Exemplo: se a media das vendas e R$ 200 e o desvio padrao e R$ 30:
+
+$$
+CV = \frac{30}{200} \times 100 = 15\%
+$$
+
+Isso significa que o desvio padrao corresponde a 15% da media. Quanto maior o
+percentual, maior e a variabilidade relativa dos dados.
+
+Em Python:
+
+```python
+media = statistics.mean(vendas)
+desvio = statistics.stdev(vendas)
+coeficiente_variacao = (desvio / media) * 100
+```
+
+O CV nao e um "percentual da variancia": ele expressa o desvio padrao como
+percentual da media. Deve ser usado com cuidado quando a media e igual, muito
+proxima de zero ou negativa. Tambem nao e adequado para escalas cujo zero e
+arbitrario, como temperatura em graus Celsius. Os limites para classificar um
+CV como baixo, medio ou alto dependem da area analisada.
+
+### Forma da distribuicao
+
+Alem do centro e do espalhamento, observe como os valores se distribuem. Duas
+listas podem ter tamanhos parecidos e exigir medidas diferentes por causa de
+sua forma.
+
+#### Distribuicao simetrica
+
+Em uma distribuicao aproximadamente simetrica, os lados possuem formatos
+parecidos em torno do centro. Media e mediana tendem a ficar proximas:
+
+```python
+simetrica = [2, 3, 4, 5, 6, 7, 8]
+
+print(statistics.mean(simetrica))    # 5
+print(statistics.median(simetrica))  # 5
+```
+
+#### Assimetria a direita
+
+Na assimetria a direita, a maior parte dos valores esta na regiao mais baixa e
+alguns valores altos formam uma cauda longa para a direita:
+
+```text
+valores:  2, 3, 3, 4, 4, 5,                         20
+                                                    └── cauda direita
+```
+
+```python
+assimetrica_direita = [2, 3, 3, 4, 4, 5, 20]
+
+print(round(statistics.mean(assimetrica_direita), 2))  # 5.86
+print(statistics.median(assimetrica_direita))           # 4
+```
+
+O valor `20` puxa a media para cima. Salarios, tempos de espera, precos e vendas
+frequentemente apresentam esse formato.
+
+#### Assimetria a esquerda
+
+Na assimetria a esquerda, alguns valores baixos formam a cauda longa:
+
+```text
+-10,                         5, 6, 6, 7, 7, 8
+ └── cauda esquerda
+```
+
+```python
+assimetrica_esquerda = [-10, 5, 6, 6, 7, 7, 8]
+
+print(round(statistics.mean(assimetrica_esquerda), 2))  # 4.14
+print(statistics.median(assimetrica_esquerda))           # 6
+```
+
+O valor `-10` puxa a media para baixo.
+
+Em geral, mas nao como uma regra infalivel:
+
+| Forma | Relacao comum | Resumo frequentemente mais adequado |
+|---|---|---|
+| Aproximadamente simetrica, sem extremos fortes | Media proxima da mediana | Media e desvio padrao |
+| Assimetrica a direita | Media maior que a mediana | Mediana e IQR |
+| Assimetrica a esquerda | Media menor que a mediana | Mediana e IQR |
+
+Media e mediana, sozinhas, nao provam a forma da distribuicao. Para avaliar a
+forma, combine resumo numerico, histograma, boxplot e conhecimento do contexto.
+
+### Comparando as formas visualmente
+
+Um histograma agrupa valores em intervalos e mostra quantos registros aparecem
+em cada faixa:
+
+```python
+import matplotlib.pyplot as plt
+
+distribuicoes = [
+    ("Simetrica", simetrica),
+    ("Assimetrica a direita", assimetrica_direita),
+    ("Assimetrica a esquerda", assimetrica_esquerda),
+]
+
+figura, eixos = plt.subplots(1, 3, figsize=(12, 3))
+
+for eixo, (titulo, valores) in zip(eixos, distribuicoes):
+    eixo.hist(valores, bins=7, edgecolor="black")
+    eixo.axvline(
+        statistics.mean(valores),
+        color="red",
+        linestyle="--",
+        label="Media",
+    )
+    eixo.axvline(
+        statistics.median(valores),
+        color="green",
+        linestyle=":",
+        label="Mediana",
+    )
+    eixo.set_title(titulo)
+    eixo.legend()
+
+plt.tight_layout()
+plt.show()
+```
+
+As linhas permitem observar como a media se desloca na direcao da cauda,
+enquanto a mediana permanece mais resistente aos valores extremos.
 
 ### Por que isso importa?
 
@@ -655,6 +1121,29 @@ Antes de remover, pergunte:
 - Existe explicacao no contexto?
 - Remover esse valor esconderia uma informacao importante?
 
+### Outlier estatistico x valor invalido
+
+Uma regra de outliers compara um valor com o restante da distribuicao. Uma
+regra de negocio verifica se o valor faz sentido no problema. Sao verificacoes
+diferentes e devem ser usadas em conjunto.
+
+Por exemplo, uma nota `11` e invalida em uma prova de `0` a `10`, mesmo que uma
+regra estatistica nao a sinalize. Da mesma forma, uma venda negativa pode ser
+invalida ou representar um estorno, dependendo de como o sistema registra a
+operacao.
+
+```python
+notas_invalidas = []
+
+for nota in notas:
+    if nota < 0 or nota > 10:
+        notas_invalidas.append(nota)
+```
+
+Primeiro valide formato, faixa permitida, valores ausentes e duplicidades.
+Depois use IQR, boxplot ou outro criterio para investigar valores incomuns que
+ainda sejam possiveis no dominio.
+
 ### Impacto na media
 
 Compare:
@@ -678,6 +1167,123 @@ A media costuma ser sensivel a valores extremos.
 A mediana costuma ser mais resistente.
 
 Por isso, em alguns problemas, a mediana representa melhor a realidade do grupo.
+
+### Boxplot para identificar possiveis outliers
+
+O boxplot, ou diagrama de caixa, resume a distribuicao dos dados usando a
+mediana e os quartis. Ele facilita a visualizacao da concentracao, da assimetria
+e de valores que estao muito afastados do restante do conjunto.
+
+Um criterio comum utiliza o intervalo interquartil:
+
+$$
+IQR = Q3 - Q1
+$$
+
+- $Q1$ e o primeiro quartil, associado ao percentil 25.
+- $Q3$ e o terceiro quartil, associado ao percentil 75.
+- $IQR$ representa a metade central dos dados.
+
+As cercas usadas para procurar possiveis outliers sao calculadas assim:
+
+$$
+Limite\ inferior = Q1 - 1{,}5 \times IQR
+$$
+
+$$
+Limite\ superior = Q3 + 1{,}5 \times IQR
+$$
+
+Valores fora dessas cercas aparecem como pontos isolados e sao considerados
+**possiveis outliers**. Os bigodes normalmente terminam nos valores observados
+mais extremos que ainda estao dentro das cercas, e nao necessariamente nos
+valores exatos calculados pelas formulas.
+
+O grafico ajuda a detectar valores que merecem investigacao, mas nao prova que
+sejam erros nem determina automaticamente que devam ser removidos.
+
+### Calculando os limites do IQR em Python
+
+Neste material usaremos `method="inclusive"` para deixar explicita a convencao
+de calculo dos quartis. Outras bibliotecas ou outros metodos de interpolacao
+podem produzir resultados ligeiramente diferentes, principalmente com poucos
+dados.
+
+```python
+import statistics
+
+vendas = [1, 80, 90, 95, 100, 105, 110, 500]
+
+q1, mediana, q3 = statistics.quantiles(
+    vendas,
+    n=4,
+    method="inclusive",
+)
+iqr = q3 - q1
+limite_inferior = q1 - (1.5 * iqr)
+limite_superior = q3 + (1.5 * iqr)
+
+possiveis_outliers = []
+for venda in vendas:
+    if venda < limite_inferior or venda > limite_superior:
+        possiveis_outliers.append(venda)
+```
+
+Nesse exemplo, o IQR identifica os dois lados: `1` e `500`.
+
+### Comparacao com media mais ou menos dois desvios
+
+Outro criterio encontrado em materiais introdutorios usa:
+
+$$
+Limite\ inferior = \bar{x} - 2s
+$$
+
+$$
+Limite\ superior = \bar{x} + 2s
+$$
+
+Para verificar os dois lados, a condicao precisaria ser:
+
+```python
+if valor < limite_inferior or valor > limite_superior:
+    possiveis_outliers.append(valor)
+```
+
+Calcular apenas `media + 2 * desvio` nunca detecta outliers inferiores. Mesmo
+com os dois limites, esse criterio pode falhar: os proprios extremos alteram a
+media e aumentam o desvio padrao, escondendo outros valores extremos. Esse
+efeito e chamado de **mascaramento**.
+
+Na lista `[1, 80, 90, 95, 100, 105, 110, 500]`, por exemplo:
+
+- O IQR sinaliza `1` e `500`.
+- Media mais ou menos dois desvios sinaliza apenas `500`.
+
+O criterio baseado em media e desvio e mais apropriado quando a distribuicao e
+aproximadamente simetrica e nao esta fortemente contaminada por extremos. O IQR
+e mais robusto, mas tambem nao e uma prova universal: distribuicoes muito
+assimetricas ou de cauda longa podem produzir pontos legitimos fora das cercas.
+
+Por isso, a sequencia recomendada e:
+
+1. Detectar valores que merecem investigacao.
+2. Conferir a origem e o contexto dos registros.
+3. Decidir se o valor e erro, evento raro ou parte legitima da distribuicao.
+4. Documentar qualquer correcao ou remocao.
+
+Exemplo com Python:
+
+```python
+import matplotlib.pyplot as plt
+
+vendas = [1, 80, 90, 95, 100, 105, 110, 500]
+
+plt.boxplot(vendas)
+plt.ylabel("Valor das vendas")
+plt.title("Distribuicao das vendas")
+plt.show()
+```
 
 Para executar:
 
@@ -1017,13 +1623,15 @@ Objetivo: calcular a diferenca entre maior e menor valor.
 
 📁 [`exercicios/exercicio-06.py`](exercicios/exercicio-06.py)
 
-Objetivo: calcular e interpretar o desvio padrao.
+Objetivo: calcular e interpretar variancia amostral, desvio padrao e
+coeficiente de variacao.
 
 ### Exercicio 7 - Outlier
 
 📁 [`exercicios/exercicio-07.py`](exercicios/exercicio-07.py)
 
-Objetivo: identificar valores muito fora do padrao.
+Objetivo: identificar possiveis outliers inferiores e superiores com IQR e
+comparar o resultado com media mais ou menos dois desvios padrao.
 
 ### Exercicio 8 - Leitura de CSV
 
