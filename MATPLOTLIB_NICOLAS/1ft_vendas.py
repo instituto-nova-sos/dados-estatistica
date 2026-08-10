@@ -7,7 +7,7 @@ import statistics
 data_original = {}
 data_simplificada = []
 
-with open(file='MATPLOTLIB_NICOLAS/food_truck.csv', newline="", encoding="utf-8") as arquivo:
+with open(file='matplotlib_nicolas/food_truck.csv', newline="", encoding="utf-8") as arquivo:
     leitor = csv.DictReader(arquivo)
     for linha in leitor:
         data = linha["date"]
