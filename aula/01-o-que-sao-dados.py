@@ -10,14 +10,13 @@ Exemplo:
 - Informacao: em um dia de 35 graus, a loja vendeu mais sorvetes.
 
 Dados estruturados sao organizados em linhas e colunas, como uma planilha.
-As colunas podem representar variaveis categoricas ou numericas.
 Empresas coletam dados para entender clientes, melhorar produtos, reduzir custos
 e tomar decisoes. A IA tambem depende de dados, porque modelos aprendem a partir
 de exemplos.
 
 Saida esperada:
 O programa imprime exemplos de dados brutos, informacoes interpretadas e uma
-pequena tabela de vendas. Tambem classifica variaveis categoricas e numericas.
+pequena tabela de vendas.
 
 Desafio:
 Crie uma nova lista com dados de uma situacao do seu bairro, escola ou trabalho.
@@ -50,18 +49,6 @@ print("\nDados estruturados de vendas:")
 for venda in vendas:
     total = venda["quantidade"] * venda["preco"]
     print(venda["produto"], "- total vendido: R$", round(total, 2))
-
-variaveis = [
-    ("produto", "categorica nominal", "frequencias e moda"),
-    ("satisfacao", "categorica ordinal", "frequencias, moda e ordem"),
-    ("quantidade", "numerica discreta", "media, mediana e variabilidade"),
-    ("preco", "numerica continua", "media, mediana e variabilidade"),
-    ("codigo_cliente", "categorica nominal", "frequencias, nao media"),
-]
-
-print("\nTipos de variaveis:")
-for nome, tipo, resumos in variaveis:
-    print(nome, "->", tipo, "->", resumos)
 
 print("\nPor que isso importa para IA?")
 print("Modelos de IA aprendem olhando muitos exemplos organizados.")

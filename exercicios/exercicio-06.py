@@ -6,28 +6,36 @@ Entender a variabilidade de um conjunto de dados.
 
 Tarefa:
 1. Importe statistics.
-2. Trate as notas como uma amostra.
-3. Calcule media, variancia, desvio padrao e coeficiente de variacao.
-4. Imprima os resultados e uma interpretacao dependente do contexto.
+2. Calcule a media e o desvio padrao das notas.
+3. Imprima uma interpretacao simples.
 """
-
 import statistics
-
 notas = [6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0]
 
 # Escreva sua solucao abaixo.
 media = statistics.mean(notas)
-mediana = statistics.median(notas)
-variancia = statistics.variance(notas)  # amostral
-desvio_padrao = statistics.stdev(notas)  # amostral
-print("Media das notas: ", media)
-print("Mediana das notas: ", mediana)
-print("Variancia amostral das notas: ", variancia)
-print("Desvio padrao das notas: ", desvio_padrao)
-coeficiente_variacao = (desvio_padrao / media) * 100
-print(f"Coeficiente de variacao de {coeficiente_variacao:.2f}%")
+desvio_padrao = statistics.stdev(notas)
 
-print(
-    "O CV descreve a variabilidade relativa, mas sua interpretacao "
-    "depende do contexto."
-)
+print(f"Média: {media}")
+print(f"Desvio Padrão: {desvio_padrao}")
+
+
+#   Dúvidas:
+#   1) Por que usaram o import statistics nesse exercicio?
+#   2) O que é statiscs.mean?
+#   3) O que é .stdev???????
+#
+#
+#   1) Import statistcs é pegar uma área do python quye não fica aberta normalmente pois deixaria pesado devido a variedade de funções extras
+#   2) É uma dessas funções extras o .mean é de média
+#   3) Da mesma forma stdev é uma função extra pra calcular o desvio padrão!
+#   
+#    Super simples!!!!
+
+
+
+
+
+
+
+

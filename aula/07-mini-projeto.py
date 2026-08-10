@@ -84,16 +84,16 @@ def agrupar_quantidade_por_produto(vendas):
 
 
 def detectar_outliers(valores):
-    q1, _, q3 = statistics.quantiles(valores, n=4, method="inclusive")
-    iqr = q3 - q1
-    limite_inferior = q1 - (1.5 * iqr)
-    limite_superior = q3 + (1.5 * iqr)
-    outliers = [
-        valor
-        for valor in valores
-        if valor < limite_inferior or valor > limite_superior
-    ]
-    return outliers, limite_inferior, limite_superior
+    media = statistics.mean(valores)
+    desvio = statistics.stdev(valores)
+    limite_superior = media + (2 * desvio)
+
+    outliers = []
+    for valor in valores:
+        if valor > limite_superior:
+            outliers.append(valor)
+
+    return outliers, limite_superior
 
 
 def imprimir_relatorio(vendas):
@@ -103,7 +103,7 @@ def imprimir_relatorio(vendas):
     ticket_mediano = statistics.median(totais)
     maior_venda = max(totais)
     menor_venda = min(totais)
-    outliers, limite_inferior, limite_superior = detectar_outliers(totais)
+    outliers, limite = detectar_outliers(totais)
     total_por_produto = agrupar_total_por_produto(vendas)
     quantidade_por_produto = agrupar_quantidade_por_produto(vendas)
 
@@ -121,12 +121,7 @@ def imprimir_relatorio(vendas):
     print("Ticket mediano por registro: R$", round(ticket_mediano, 2))
     print("Menor venda: R$", round(menor_venda, 2))
     print("Maior venda: R$", round(maior_venda, 2))
-    print(
-        "Limites do IQR para possiveis outliers: R$",
-        round(limite_inferior, 2),
-        "a R$",
-        round(limite_superior, 2),
-    )
+    print("Limite simples para possivel outlier: R$", round(limite, 2))
     print("Possiveis outliers:", [round(valor, 2) for valor in outliers])
 
     print("\nFaturamento por produto:")

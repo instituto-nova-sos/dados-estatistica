@@ -5,51 +5,62 @@ Objetivo:
 Encontrar um valor muito fora do padrao.
 
 Tarefa:
-1. Calcule Q1 e Q3 com statistics.quantiles e method="inclusive".
-2. Calcule o IQR e os limites inferior e superior.
-3. Considere possivel outlier todo valor fora desses limites.
-4. Compare o resultado com os limites media +/- 2 * desvio.
-5. Imprima os resultados e explique por que eles podem ser diferentes.
+1. Calcule a media da lista de vendas.
+2. Calcule o desvio padrao.
+3. Considere possivel outlier todo valor acima de media + (2 * desvio).
+4. Imprima os possiveis outliers.
 """
+
+# Sua lista com múltiplos outliers
+
 import statistics
-
-try:
-    import matplotlib.pyplot as plt
-except ModuleNotFoundError:
-    plt = None
-
-vendas = [1, 80, 95, 100, 105, 90, 110, 500]
+vendas = [20, 10, 30, 40, 32, 34, 23, 14, 12]
 
 # Escreva sua solucao abaixo.
-q1, _, q3 = statistics.quantiles(vendas, n=4, method="inclusive")
-iqr = q3 - q1
-limite_inferior_iqr = q1 - (1.5 * iqr)
-limite_superior_iqr = q3 + (1.5 * iqr)
 
-outliers_iqr = []
-for venda in vendas:
-    if venda < limite_inferior_iqr or venda > limite_superior_iqr:
-        outliers_iqr.append(venda)
+
 
 media = statistics.mean(vendas)
-desvio = statistics.stdev(vendas)
-limite_inferior_desvio = media - (2 * desvio)
-limite_superior_desvio = media + (2 * desvio)
+desvio_padrao = statistics.stdev(vendas)
 
-outliers_desvio = []
-for venda in vendas:
-    if venda < limite_inferior_desvio or venda > limite_superior_desvio:
-        outliers_desvio.append(venda)
 
-print("Possiveis outliers pelo IQR:", outliers_iqr)
-print("Possiveis outliers por media +/- 2 desvios:", outliers_desvio)
-print("Os extremos alteram a media e o desvio e podem mascarar outros extremos.")
+limite = media + (2 * desvio_padrao)
+print(f'Limite calculado: {limite:.2f}\n')
 
-# Extra: boxplot.
-if plt is None:
-    print("Matplotlib nao esta instalado; o boxplot nao sera exibido.")
-else:
-    plt.boxplot(vendas)
-    plt.ylabel("Valor das vendas")
-    plt.title("Distribuicao das vendas")
-    plt.show()
+
+if any(venda > limite for venda in vendas):
+    print('Possíveis Outliers encontrados: ')
+    for venda in vendas:
+        if venda > limite:
+            print(venda)
+
+
+if not any(venda > limite for venda in vendas):
+    print('Nenhum outlier encontrado!')
+
+
+
+
+
+#   O QUE FOI APRENDIDO?
+#   
+#   Nesse exercicico eu dei uma relembrada de loop e aprendi como usar loops dentro de listas!
+#   
+#   No geral o exercicio não foi tão dificil a unica parte que eu fiquei errando bastante foi na 
+#   parte de loop mesmo porque eu estava insisindo no erro! Eu estava fazendo assim:
+#   
+#  if any(vendas) < limite então não tem outlier
+#   Está errado pelo simples modo que o comando any() sozinho não tem o poder de olhar item por item
+#   pra saber se existe outtlier ou não! por isso eu coloquei o loop "venda > limite for venda in vendas" 
+#   para ele olhar item por item e saber se existe outlier ou não
+#   
+#   
+#   No inicio do exercicio tive um problema pra saber quando um outlier é considerado um outlier algo que
+#   estava na minha cara desde o inicio rsr que é o media + (2 * desvio) | LINHA  10
+
+
+
+
+
+
+

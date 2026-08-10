@@ -25,3 +25,13 @@ media = statistics.mean(notas)
 # Resultados solicitados
 print("Quantidade de estudantes da turma:", len(notas))
 print("Media da turma:", media)
+
+
+
+
+
+
+
+
+
+
