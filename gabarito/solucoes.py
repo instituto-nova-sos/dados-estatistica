@@ -90,43 +90,28 @@ def solucao_06():
     print("\nEXERCICIO 06 - DESVIO PADRAO")
     notas = [6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0]
     media = statistics.mean(notas)
-    variancia = statistics.variance(notas)
     desvio = statistics.stdev(notas)
-    coeficiente_variacao = (desvio / media) * 100
     print("Media:", round(media, 2))
-    print("Variancia amostral:", round(variancia, 2))
     print("Desvio padrao:", round(desvio, 2))
-    print("Coeficiente de variacao:", round(coeficiente_variacao, 2), "%")
-    print("A interpretacao da variabilidade depende do contexto.")
+    print("Interpretacao: as notas variam de forma moderada ao redor da media.")
 
 
 def solucao_07():
     print("\nEXERCICIO 07 - OUTLIER")
-    vendas = [1, 80, 95, 100, 105, 90, 110, 500]
-
-    q1, _, q3 = statistics.quantiles(vendas, n=4, method="inclusive")
-    iqr = q3 - q1
-    limite_inferior_iqr = q1 - (1.5 * iqr)
-    limite_superior_iqr = q3 + (1.5 * iqr)
-    outliers_iqr = [
-        venda
-        for venda in vendas
-        if venda < limite_inferior_iqr or venda > limite_superior_iqr
-    ]
-
+    vendas = [80, 95, 100, 105, 90, 110, 500]
     media = statistics.mean(vendas)
     desvio = statistics.stdev(vendas)
-    limite_inferior_desvio = media - (2 * desvio)
-    limite_superior_desvio = media + (2 * desvio)
-    outliers_desvio = [
-        venda
-        for venda in vendas
-        if venda < limite_inferior_desvio or venda > limite_superior_desvio
-    ]
+    limite = media + (2 * desvio)
 
-    print("Possiveis outliers pelo IQR:", outliers_iqr)
-    print("Possiveis outliers por media +/- 2 desvios:", outliers_desvio)
-    print("O IQR e menos afetado pelos proprios valores extremos.")
+    outliers = []
+    for venda in vendas:
+        if venda > limite:
+            outliers.append(venda)
+
+    print("Media:", round(media, 2))
+    print("Desvio padrao:", round(desvio, 2))
+    print("Limite:", round(limite, 2))
+    print("Possiveis outliers:", outliers)
 
 
 def solucao_08():
